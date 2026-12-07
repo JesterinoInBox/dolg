@@ -37,6 +37,11 @@ public class ApiExceptionHandler {
         return badRequest("BAD_REQUEST", "тело запроса не удалось разобрать как JSON");
     }
 
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ApiError> onNotFound(NotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiError("NOT_FOUND", ex.getMessage()));
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiError> onIllegalArgument(IllegalArgumentException ex) {
         return badRequest("BAD_REQUEST", ex.getMessage());

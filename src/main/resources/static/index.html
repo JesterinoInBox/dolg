@@ -138,6 +138,29 @@
     font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6a6a64;
   }
 
+  /* ---------- форма новой работы ---------- */
+  dialog{
+    border:var(--line);box-shadow:var(--shadow);background:#fff;color:var(--ink);
+    padding:26px 28px 28px;width:min(680px, calc(100vw - 48px));
+  }
+  dialog::backdrop{background:rgba(10,10,10,.45)}
+  dialog h2{margin:0 0 18px;font-size:26px;letter-spacing:-.03em;text-transform:uppercase}
+  .field{display:block;margin-bottom:14px}
+  .field span{display:block;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+  .field input,.field select{
+    width:100%;border:var(--line);background:#fff;color:var(--ink);
+    font:inherit;font-size:15px;padding:10px 12px;border-radius:0;
+  }
+  .field input:focus,.field select:focus{outline:3px solid var(--lime);outline-offset:0}
+  .field-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .form-error{margin:6px 0 0;color:#B00020;font-weight:700;font-size:14px}
+  .dialog-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:20px}
+  .btn-ghost{
+    border:var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:700;
+    padding:11px 16px;cursor:pointer;
+  }
+  .btn-ghost:hover{background:#f3f1ea}
+
   @media (max-width:1080px){
     .topbar,.wrap,footer{padding-left:24px;padding-right:24px}
     h1{font-size:64px}
@@ -199,7 +222,7 @@
     <div>
       <div class="works-head">
         <h2>Работы</h2>
-        <button class="btn-add" id="addBtn" aria-disabled="true" title="Форма добавления — следующий блок">+ Добавить</button>
+        <button class="btn-add" id="addBtn">+ Добавить</button>
       </div>
 
       <div id="worksList"></div>
@@ -229,6 +252,60 @@
   <span>Долг · локально · без регистрации</span>
   <span>вариант C — «Плакат»</span>
 </footer>
+
+<dialog id="workDialog" aria-labelledby="dialogTitle">
+  <form id="workForm" novalidate>
+    <h2 id="dialogTitle">Новая работа</h2>
+
+    <label class="field">
+      <span>Предмет *</span>
+      <input name="subject" maxlength="120" placeholder="Физика" autocomplete="off" required>
+    </label>
+
+    <label class="field">
+      <span>Название *</span>
+      <input name="title" maxlength="300" placeholder="Лабораторная №1 — свободное падение" autocomplete="off" required>
+    </label>
+
+    <div class="field-row">
+      <label class="field">
+        <span>Преподаватель</span>
+        <input name="teacher" maxlength="120" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Вид работы</span>
+        <input name="kind" maxlength="40" placeholder="лабораторная" autocomplete="off">
+      </label>
+      <label class="field">
+        <span>Сложность</span>
+        <select name="difficulty">
+          <option value="EASY">лёгкая</option>
+          <option value="MEDIUM" selected>средняя</option>
+          <option value="HARD">сложная</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="field-row">
+      <label class="field">
+        <span>Дедлайн</span>
+        <input type="date" name="deadline">
+      </label>
+      <label class="field">
+        <span>Оценка, минут</span>
+        <input type="number" name="estimatedMinutes" min="5" max="2400" step="5" placeholder="75">
+      </label>
+      <div></div>
+    </div>
+
+    <p class="form-error" id="formError" hidden></p>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn-ghost" id="cancelBtn">Отмена</button>
+      <button type="submit" class="btn-add">Создать</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
   const DIFFICULTY = {EASY: 'лёгкая', MEDIUM: 'средняя', HARD: 'сложная'};
@@ -359,7 +436,10 @@
       renderToday();
       renderMetrics(works);
       renderWorks(works);
-      if (profileResponse.ok) renderProfile(await profileResponse.json());
+      // 204 — профиля ещё нет, это нормальное состояние, а не ошибка
+      if (profileResponse.status === 200) {
+        renderProfile(await profileResponse.json());
+      }
     } catch (e) {
       $('error').hidden = false;
       $('empty').hidden = true;
@@ -368,6 +448,76 @@
   }
 
   load();
+
+  /* ---------- форма новой работы ---------- */
+  const dialog = $('workDialog');
+  const form = $('workForm');
+  const formError = $('formError');
+  const submitButton = form.querySelector('button[type="submit"]');
+
+  function showFormError(message) {
+    formError.textContent = message;
+    formError.hidden = false;
+  }
+
+  function openDialog() {
+    formError.hidden = true;
+    dialog.showModal();
+    form.querySelector('input[name="subject"]').focus();
+  }
+
+  $('addBtn').addEventListener('click', openDialog);
+
+  /* ссылка .../#new сразу открывает форму — удобно вешать на ярлык на рабочем столе */
+  if (location.hash === '#new') openDialog();
+
+  $('cancelBtn').addEventListener('click', () => dialog.close());
+
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    formError.hidden = true;
+
+    const data = new FormData(form);
+    const payload = {
+      subject: String(data.get('subject') || '').trim(),
+      title: String(data.get('title') || '').trim(),
+      teacher: String(data.get('teacher') || '').trim(),
+      kind: String(data.get('kind') || '').trim(),
+      difficulty: data.get('difficulty'),
+      deadline: data.get('deadline') || null,
+      estimatedMinutes: data.get('estimatedMinutes') ? Number(data.get('estimatedMinutes')) : null
+    };
+
+    if (!payload.subject || !payload.title) {
+      showFormError('Заполни предмет и название — без них работа не заводится.');
+      return;
+    }
+
+    submitButton.disabled = true;
+    try {
+      const response = await fetch('/api/works', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) {
+        const problem = await response.json().catch(() => null);
+        showFormError(problem && problem.message ? problem.message : 'Не удалось создать работу.');
+        return;
+      }
+      form.reset();
+      dialog.close();
+      await load();
+    } catch (error) {
+      showFormError('Сервер не отвечает. Проверь, что приложение запущено.');
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
 </script>
 </body>
 </html>
