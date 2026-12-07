@@ -24,7 +24,8 @@ import java.time.LocalDateTime;
  */
 @Entity
 @Table(name = "session", indexes = {
-        @Index(name = "idx_session_work_started", columnList = "work_id, started_at")
+        @Index(name = "idx_session_work_started", columnList = "work_id, started_at"),
+        @Index(name = "idx_session_started", columnList = "started_at")
 })
 public class Session {
 
@@ -54,16 +55,62 @@ public class Session {
     @Column(nullable = false)
     private boolean completed;
 
+    /** Шаг, по которому идёт блок; null — блок без привязки к шагу. */
+    @Column(name = "step_id")
+    private Long stepId;
+
+    /** Когда блок последний раз запускали; null — пауза или завершение. */
+    @Column(name = "last_resume_at")
+    private LocalDateTime lastResumeAt;
+
+    /** Секунды, накопленные в предыдущих подходах (паузы не считаются). */
+    @Column(name = "accumulated_seconds", nullable = false)
+    private int accumulatedSeconds;
+
     /** Нужен Hibernate: сущность создаётся через no-arg конструктор. */
     public Session() {
     }
 
     public Session(Work work, LocalDateTime startedAt, int plannedMin) {
+        this(work, null, startedAt, plannedMin);
+    }
+
+    public Session(Work work, Long stepId, LocalDateTime startedAt, int plannedMin) {
         this.work = work;
+        this.stepId = stepId;
         this.startedAt = startedAt;
+        this.lastResumeAt = startedAt;
         this.plannedMin = plannedMin;
     }
 
+    /** Блок идёт прямо сейчас (не на паузе и не завершён). */
+    public boolean isRunning() {
+        return lastResumeAt != null && !completed;
+    }
+
+    /** Реально отработанные секунды: накопленное плюс текущий подход. */
+    public long elapsedSeconds(LocalDateTime now) {
+        long seconds = accumulatedSeconds;
+        if (lastResumeAt != null) {
+            seconds += java.time.Duration.between(lastResumeAt, now).toSeconds();
+        }
+        return Math.max(0, seconds);
+    }
+
+    /** Пауза: текущий подход вливается в накопленное. */
+    public void pause(LocalDateTime now) {
+        if (lastResumeAt != null) {
+            accumulatedSeconds += Math.max(0, java.time.Duration.between(lastResumeAt, now).toSeconds());
+            lastResumeAt = null;
+        }
+    }
+
+    /** Продолжить после паузы. */
+    public void resume(LocalDateTime now) {
+        if (lastResumeAt == null) {
+            lastResumeAt = now;
+        }
+    }
     @PrePersist
     void onCreate() {
         if (startedAt == null) {
@@ -117,6 +164,29 @@ public class Session {
         return completed;
     }
 
+    public Long getStepId() {
+        return stepId;
+    }
+
+    public void setStepId(Long stepId) {
+        this.stepId = stepId;
+    }
+
+    public LocalDateTime getLastResumeAt() {
+        return lastResumeAt;
+    }
+
+    public void setLastResumeAt(LocalDateTime lastResumeAt) {
+        this.lastResumeAt = lastResumeAt;
+    }
+
+    public int getAccumulatedSeconds() {
+        return accumulatedSeconds;
+    }
+
+    public void setAccumulatedSeconds(int accumulatedSeconds) {
+        this.accumulatedSeconds = accumulatedSeconds;
+    }
     public void setCompleted(boolean completed) {
         this.completed = completed;
     }

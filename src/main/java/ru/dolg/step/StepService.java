@@ -75,7 +75,7 @@ public class StepService {
     }
 
     /** Статус — функция от счётчиков шагов; хранится, чтобы фильтры работали в SQL. */
-    private void recalculate(Work work) {
+    public void recalculate(Work work) {
         long total = steps.countByWork_Id(work.getId());
         long done = steps.countByWork_IdAndDoneTrue(work.getId());
         work.setStatus(WorkStatusPolicy.evaluate(total, done));

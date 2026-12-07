@@ -64,7 +64,7 @@
     </section>
 
     <aside class="side">
-      <div class="panel" id="timerPanel" hidden>
+      <div class="panel panel--ink" id="timerPanel" hidden>
         <h3 id="timerTitle">Таймер</h3>
         <div class="timer-mode" id="timerMode">блок 25 минут</div>
         <div class="timer-value" id="timerValue">25:00</div>
@@ -72,9 +72,12 @@
         <div class="timer-actions">
           <button class="btn btn--lime" id="timerStart">Старт</button>
           <button class="btn" id="timerPause" disabled>Пауза</button>
-          <button class="btn btn--ink" id="timerFinish" disabled>Готово</button>
+          <button class="btn" id="timerFinish" disabled>Готово</button>
+          <button class="btn-ghost" id="timerCancel" hidden>Отменить</button>
         </div>
-        <p class="hint">Таймер идёт в этой вкладке. Закроешь — блок не засчитается.</p>
+        <div class="praise" id="praiseBox" hidden></div>
+        <p class="hint">Таймер идёт в этой вкладке, а минуты считает сервер: пауза не засчитывается.
+          Закроешь вкладку — блок останется незакрытым.</p>
       </div>
 
       <div class="rule-card">

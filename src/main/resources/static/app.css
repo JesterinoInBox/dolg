@@ -229,6 +229,10 @@ dialog h2{margin:0 0 18px;font-size:26px;letter-spacing:-.03em;text-transform:up
 .btn--small{font-size:11.5px;padding:7px 10px;box-shadow:none}
 
 .hint{margin-top:12px;font-size:12px;line-height:1.5;color:#6f6f69}
+.panel--ink .hint{color:#b9b9b9}
+.panel--ink .btn-ghost{background:transparent;color:#fff;border-color:#fff;padding:10px 12px}
+.panel--ink .btn-ghost:hover{background:#1c1c1c}
+.panel--ink .praise{background:#1c1c1c;color:#fff;border-left-color:var(--lime)}
 .praise{margin-top:14px;border-left:6px solid var(--lime);padding:10px 12px;background:#F4F2E9;font-size:14px;font-weight:700;line-height:1.45}
 
 .editor-list{display:grid;gap:10px;margin:14px 0 0}

@@ -1,5 +1,4 @@
-/* Экран работы: шаги, декомпозиция из библиотеки, прогресс.
-   Таймер добавляется в следующем блоке — панель уже в разметке. */
+/* Экран работы: шаги, декомпозиция из библиотеки, таймер блока и перерыва. */
 
 const $ = (id) => document.getElementById(id);
 
@@ -12,11 +11,25 @@ const STATUS_LABEL = {
 
 const DIFFICULTY = {EASY: 'лёгкая', MEDIUM: 'средняя', HARD: 'сложная'};
 
+const PLANNED_SECONDS = 25 * 60;
+const BREAK_SECONDS = 5 * 60;
+
 const state = {
   workId: Number(new URLSearchParams(location.search).get('id')),
   work: null,
   steps: [],
   selectedId: null
+};
+
+/** Таймер: либо блок (сессия на сервере), либо перерыв (только в браузере). */
+const timer = {
+  mode: 'work',          // work | break
+  status: 'idle',        // idle | running | paused
+  sessionId: null,
+  remaining: PLANNED_SECONDS,
+  deadline: 0,
+  ticker: null,
+  finishing: false
 };
 
 function escapeHtml(value) {
@@ -38,6 +51,11 @@ function formatDate(iso) {
   return date.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long'});
 }
 
+function clock(seconds) {
+  const safe = Math.max(0, Math.round(seconds));
+  return String(Math.floor(safe / 60)).padStart(2, '0') + ':' + String(safe % 60).padStart(2, '0');
+}
+
 async function api(path, options) {
   const response = await fetch(path, options);
   if (response.status === 204) return null;
@@ -50,6 +68,8 @@ async function api(path, options) {
   }
   return data;
 }
+
+/* ---------- шапка и шаги ---------- */
 
 function statusChip(status) {
   const cls = status === 'DONE' ? 'chip--muted'
@@ -72,6 +92,10 @@ function renderHeader() {
   $('workMeta').innerHTML = meta.join('<span>·</span>');
 
   $('statusChip').innerHTML = statusChip(work.status);
+}
+
+function currentStep() {
+  return state.steps.find(step => step.id === state.selectedId) || null;
 }
 
 function renderSteps() {
@@ -98,8 +122,9 @@ function renderSteps() {
   $('decomposeBtn').hidden = true;
   $('editStepsBtn').hidden = false;
 
-  const selected = state.selectedId && steps.some(s => s.id === state.selectedId)
-    ? state.selectedId
+  const selectedStep = steps.find(s => s.id === state.selectedId);
+  const selected = selectedStep && !selectedStep.done
+    ? selectedStep.id
     : (steps.find(s => !s.done) || steps[0]).id;
   state.selectedId = selected;
 
@@ -112,6 +137,8 @@ function renderSteps() {
       + '<span class="step-min">' + step.minutes + ' мин</span>'
       + '</div>';
   }).join('');
+
+  paintTimer();
 }
 
 async function reload() {
@@ -133,11 +160,10 @@ async function toggleStep(stepId, done) {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({done: done})
     });
-    await reload();
   } catch (error) {
     showError(error.message);
-    await reload().catch(() => {});
   }
+  await reload().catch(() => {});
 }
 
 function showError(message) {
@@ -145,6 +171,213 @@ function showError(message) {
   box.textContent = message;
   box.hidden = false;
 }
+
+/* ---------- таймер ---------- */
+
+function paintTimer() {
+  const isBreak = timer.mode === 'break';
+  const running = timer.status === 'running';
+
+  $('timerMode').textContent = isBreak ? '5 минут отдыха' : 'блок 25 минут';
+  $('timerValue').textContent = clock(timer.remaining);
+  $('timerTitle').textContent = isBreak ? 'Перерыв' : 'Таймер';
+
+  const step = currentStep();
+  $('timerStep').textContent = isBreak
+    ? 'Встань, отойди от стола, не открывай телефон. Через пять минут — следующий блок.'
+    : (step ? 'Шаг: ' + step.text : 'Выбери шаг слева — таймер пойдёт по нему.');
+
+  $('timerStart').textContent = timer.status === 'paused' ? 'Продолжить' : 'Старт';
+  $('timerStart').disabled = running;
+  $('timerPause').disabled = !running;
+  // во время перерыва нечего запускать и ставить на паузу — только «Пропустить»
+  $('timerStart').hidden = isBreak;
+  $('timerPause').hidden = isBreak;
+  $('timerFinish').textContent = isBreak ? 'Пропустить' : 'Готово';
+  $('timerFinish').disabled = isBreak ? !running : !timer.sessionId;
+  $('timerCancel').hidden = !timer.sessionId || isBreak;
+}
+
+function runTicker() {
+  stopTicker();
+  timer.status = 'running';
+  timer.deadline = Date.now() + timer.remaining * 1000;
+  timer.ticker = setInterval(() => {
+    timer.remaining = Math.max(0, Math.round((timer.deadline - Date.now()) / 1000));
+    paintTimer();
+    if (timer.remaining === 0) {
+      stopTicker();
+      if (timer.mode === 'break') {
+        endBreak();
+      } else {
+        finishBlock(true);
+      }
+    }
+  }, 250);
+  paintTimer();
+}
+
+function stopTicker() {
+  if (timer.ticker) {
+    clearInterval(timer.ticker);
+    timer.ticker = null;
+  }
+  timer.status = timer.status === 'running' ? 'paused' : timer.status;
+  paintTimer();
+}
+
+function applySession(session) {
+  timer.sessionId = session.id;
+  timer.remaining = session.remainingSeconds;
+  if (session.running) {
+    runTicker();
+  } else {
+    timer.status = 'paused';
+    paintTimer();
+  }
+}
+
+async function startBlock() {
+  $('stepsError').hidden = true;
+  try {
+    if (timer.sessionId && timer.status === 'paused') {
+      applySession(await api('/api/sessions/' + timer.sessionId, {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action: 'resume'})
+      }));
+      return;
+    }
+    const session = await api('/api/works/' + state.workId + '/sessions', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({stepId: state.selectedId})
+    });
+    applySession(session);
+  } catch (error) {
+    showError(error.message);
+  }
+}
+
+async function pauseBlock() {
+  if (!timer.sessionId) return;
+  try {
+    const session = await api('/api/sessions/' + timer.sessionId, {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({action: 'pause'})
+    });
+    if (timer.ticker) clearInterval(timer.ticker);
+    timer.ticker = null;
+    timer.remaining = session.remainingSeconds;
+    timer.status = 'paused';
+    paintTimer();
+  } catch (error) {
+    showError(error.message);
+  }
+}
+
+async function cancelBlock() {
+  if (!timer.sessionId) return;
+  try {
+    await api('/api/sessions/' + timer.sessionId, {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({action: 'cancel'})
+    });
+  } catch (error) {
+    showError(error.message);
+  }
+  resetTimer();
+}
+
+async function finishBlock(auto) {
+  if (timer.finishing) return;
+  if (!timer.sessionId) {
+    if (auto) resetTimer();
+    return;
+  }
+  timer.finishing = true;
+  try {
+    const result = await api('/api/sessions/' + timer.sessionId, {
+      method: 'PATCH',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({action: 'complete'})
+    });
+    const parts = [result.praise];
+    if (result.reward) {
+      parts.push('Награда: ' + result.reward.title + '.');
+    }
+    if (result.streakDays > 1) {
+      parts.push(result.streakDays + ' ' + plural(result.streakDays, 'день', 'дня', 'дней') + ' подряд.');
+    }
+    showPraise(parts.filter(Boolean).join(' '));
+    timer.sessionId = null;
+    timer.remaining = PLANNED_SECONDS;
+    await reload();
+    startBreak();
+  } catch (error) {
+    showError(error.message);
+  } finally {
+    timer.finishing = false;
+  }
+}
+
+function startBreak() {
+  timer.mode = 'break';
+  timer.remaining = BREAK_SECONDS;
+  runTicker();
+}
+
+function endBreak() {
+  stopTicker();
+  timer.mode = 'work';
+  timer.status = 'idle';
+  timer.remaining = PLANNED_SECONDS;
+  paintTimer();
+}
+
+function resetTimer() {
+  stopTicker();
+  timer.ticker = null;
+  timer.mode = 'work';
+  timer.status = 'idle';
+  timer.sessionId = null;
+  timer.remaining = PLANNED_SECONDS;
+  paintTimer();
+}
+
+function showPraise(text) {
+  const box = $('praiseBox');
+  box.textContent = text;
+  box.hidden = !text;
+}
+
+$('timerStart').addEventListener('click', () => {
+  if (timer.mode === 'break') {
+    runTicker();
+    return;
+  }
+  startBlock();
+});
+
+$('timerPause').addEventListener('click', () => {
+  if (timer.mode === 'break') {
+    stopTicker();
+    return;
+  }
+  pauseBlock();
+});
+
+$('timerFinish').addEventListener('click', () => {
+  if (timer.mode === 'break') {
+    endBreak();
+    return;
+  }
+  finishBlock(false);
+});
+
+$('timerCancel').addEventListener('click', cancelBlock);
 
 /* ---------- редактор шагов ---------- */
 
@@ -188,6 +421,10 @@ function collectRows() {
 }
 
 $('editStepsBtn').addEventListener('click', () => {
+  if (timer.sessionId) {
+    showError('Сначала заверши или отмени текущий блок — иначе правка списка сбросит таймер.');
+    return;
+  }
   const done = state.steps.filter(s => s.done).length;
   if (done > 0) {
     const ok = confirm('Правка списка сбросит отметки о выполненных шагах (' + done + '). Продолжить?');
@@ -270,6 +507,23 @@ $('stepsList').addEventListener('click', async (event) => {
 
 /* ---------- старт ---------- */
 
+async function restoreTimer() {
+  try {
+    const session = await api('/api/works/' + state.workId + '/session');
+    if (!session) return;
+    timer.sessionId = session.id;
+    timer.remaining = session.remainingSeconds;
+    if (session.running) {
+      runTicker();
+    } else {
+      timer.status = 'paused';
+      paintTimer();
+    }
+  } catch (error) {
+    // нет активного блока — обычное состояние, молчим
+  }
+}
+
 async function main() {
   if (!state.workId) {
     document.querySelector('main').innerHTML =
@@ -281,8 +535,11 @@ async function main() {
     if (new URLSearchParams(location.search).has('new') && !state.steps.length) {
       await decompose();
     }
-    // панель таймера включает следующий блок — пока её не показываем
-    $('timerPanel').hidden = true;
+    $('timerPanel').hidden = !state.steps.length;
+    if (state.steps.length) {
+      paintTimer();
+      await restoreTimer();
+    }
   } catch (error) {
     if (error.status === 404) {
       document.querySelector('main').innerHTML =

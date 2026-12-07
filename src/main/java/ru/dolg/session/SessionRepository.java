@@ -9,6 +9,9 @@ public interface SessionRepository extends JpaRepository<Session, Long> {
 
     List<Session> findByWork_IdOrderByStartedAtDesc(Long workId);
 
+    /** Блок, который идёт прямо сейчас (не больше одного на приложение). */
+    Optional<Session> findFirstByCompletedFalseOrderByStartedAtDesc();
+
     long countByCompletedFalse();
 
     /** Один незакрытый блок на работу: второй не начинается, пока первый идёт. */
