@@ -5,187 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Долг — дневник задолженностей</title>
-<style>
-  :root{
-    --ink:#0A0A0A;
-    --lime:#D8FF3E;
-    --blue:#2B4BFF;
-    --paper:#FAFAF7;
-    --muted:#6E6E68;
-    --line:2px solid var(--ink);
-    --shadow:6px 6px 0 var(--ink);
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0}
-  body{
-    background:
-      linear-gradient(rgba(10,10,10,.045) 1px, transparent 1px) 0 0/32px 32px,
-      linear-gradient(90deg, rgba(10,10,10,.045) 1px, transparent 1px) 0 0/32px 32px,
-      var(--paper);
-    color:var(--ink);
-    font-family:"Segoe UI", system-ui, -apple-system, sans-serif;
-    -webkit-font-smoothing:antialiased;
-  }
-  a{color:inherit}
-
-  /* ---------- верхняя панель ---------- */
-  .topbar{
-    display:flex;align-items:center;justify-content:space-between;gap:24px;
-    padding:0 48px;height:84px;background:var(--ink);color:#fff;
-  }
-  .logo{font-weight:900;font-size:30px;letter-spacing:-.03em;line-height:1}
-  .logo i{color:var(--lime);font-style:normal}
-  .nav{display:flex;gap:26px;font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
-  .nav a{text-decoration:none;padding:6px 0;border-bottom:4px solid transparent}
-  .nav a[aria-current="page"]{border-bottom-color:var(--lime)}
-  .nav span{color:#8d8d8d;cursor:default}
-  .user{display:flex;align-items:center;gap:12px}
-  .avatar{display:grid;place-items:center;width:36px;height:36px;background:var(--lime);color:var(--ink);font-weight:900}
-  .user b{display:block;font-size:15px;line-height:1.1}
-  .user small{display:block;color:#a9a9a9;font-size:12px;margin-top:2px}
-
-  /* ---------- сетка ---------- */
-  .wrap{max-width:1280px;margin:0 auto;padding:44px 48px 64px}
-  .eyebrow{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
-  .hero{margin-top:18px}
-  .hero-row{display:flex;align-items:flex-start;justify-content:space-between;gap:32px;margin-top:10px}
-  h1{
-    margin:0;font-size:92px;line-height:.9;letter-spacing:-.045em;font-weight:900;
-    text-transform:uppercase;max-width:900px;
-  }
-  h1 mark{background:var(--lime);color:inherit;padding:0 .06em}
-  h1 .outline{
-    color:transparent;-webkit-text-stroke:2.5px var(--ink);
-    text-shadow:none;
-  }
-  .count-chip{
-    flex:none;border:var(--line);background:#fff;padding:10px 14px;
-    font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
-  }
-  .lead{max-width:620px;margin:20px 0 0;font-size:17px;line-height:1.55;color:#2b2b28}
-
-  /* ---------- метрики ---------- */
-  .metrics{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:0;margin-top:40px;border:var(--line)}
-  .metric{padding:22px 24px 26px;border-right:var(--line);position:relative;background:#fff}
-  .metric:last-child{border-right:0}
-  .metric--ink{background:var(--ink);color:#fff}
-  .metric--lime{background:var(--lime)}
-  .metric--white{background:#fff}
-  .metric-head{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
-  .metric-head span:last-child{opacity:.72;text-align:right}
-  .metric-value{display:flex;align-items:baseline;gap:6px;margin-top:10px;font-weight:900;letter-spacing:-.05em;font-size:112px;line-height:.85}
-  .metric-value small{font-size:34px;letter-spacing:-.02em}
-  .metric-caption{margin-top:12px;font-size:13px;line-height:1.4}
-  .metric--ink .metric-caption{color:#cfcfcf}
-  .bar{height:12px;border:2px solid currentColor;margin-top:16px;position:relative;overflow:hidden}
-  .metric--ink .bar{border-color:#fff;background:#1e1e1e}
-  .bar i{position:absolute;inset:0 auto 0 0;background:var(--lime);transition:width .4s ease}
-
-  /* ---------- работы ---------- */
-  .content{display:grid;grid-template-columns:1fr 330px;gap:44px;margin-top:44px;align-items:start}
-  .works-head{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:var(--line);padding-bottom:10px}
-  h2{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
-  .btn-add{
-    border:var(--line);background:var(--lime);color:var(--ink);box-shadow:3px 3px 0 var(--ink);
-    font:inherit;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;
-    padding:9px 14px;cursor:pointer;
-  }
-  .btn-add:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
-  .btn-add:active{transform:translate(3px,3px);box-shadow:none}
-  .btn-add[aria-disabled="true"]{background:#E6E4DC;color:#8a8a84;cursor:not-allowed;box-shadow:none;transform:none}
-
-  .work-row{
-    display:grid;grid-template-columns:44px 1fr auto;gap:20px;align-items:center;
-    padding:18px 0;border-bottom:1px solid rgba(10,10,10,.22);
-  }
-  .work-row .num{font-weight:800;font-size:13px;color:var(--muted);letter-spacing:.05em}
-  .work-row h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}
-  .work-row .meta{margin:5px 0 0;font-size:13px;color:var(--muted)}
-  .work-row .meta b{color:var(--ink)}
-  .work-row.is-done h3{text-decoration:line-through;text-decoration-thickness:2px;color:#7d7d78}
-  .work-row.is-done .meta{color:#9a9a95}
-  .chips{display:flex;gap:8px;align-items:center;justify-content:flex-end}
-  .chip{
-    border:var(--line);padding:5px 9px;font-size:11.5px;font-weight:800;
-    letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;background:#fff;
-  }
-  .chip--blue{background:var(--blue);border-color:var(--blue);color:#fff}
-  .chip--lime{background:var(--lime)}
-  .chip--muted{color:#6d6d68;border-color:#9c9c96}
-
-  .empty{
-    border:var(--line);border-style:dashed;background:#fff;
-    padding:44px 32px;text-align:center;margin-top:24px;
-  }
-  .empty b{display:block;font-size:22px;letter-spacing:-.01em}
-  .empty p{margin:10px auto 0;max-width:420px;color:#4a4a45;line-height:1.5}
-  .error{border:var(--line);background:#fff;padding:16px 18px;margin-top:20px;color:#B00020;font-weight:600}
-
-  /* ---------- правая колонка ---------- */
-  .side{display:grid;gap:20px}
-  .rule-card{border:var(--line);background:#fff;box-shadow:var(--shadow);padding:18px 20px 22px}
-  .rule-card h3{margin:0;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
-  .rule-card p{margin:10px 0 0;font-size:15px;line-height:1.5}
-  .rule-card mark{background:var(--lime);padding:0 .2em;font-weight:800}
-  .tape{
-    height:18px;background:rgba(255,255,255,.85);border:1px solid rgba(10,10,10,.15);
-    width:96px;margin:-28px auto 12px;transform:rotate(-2deg);
-  }
-
-  footer{
-    display:flex;justify-content:space-between;gap:16px;
-    max-width:1280px;margin:0 auto;padding:0 48px 28px;
-    font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6a6a64;
-  }
-
-  /* ---------- форма новой работы ---------- */
-  dialog{
-    border:var(--line);box-shadow:var(--shadow);background:#fff;color:var(--ink);
-    padding:26px 28px 28px;width:min(680px, calc(100vw - 48px));
-  }
-  dialog::backdrop{background:rgba(10,10,10,.45)}
-  dialog h2{margin:0 0 18px;font-size:26px;letter-spacing:-.03em;text-transform:uppercase}
-  .field{display:block;margin-bottom:14px}
-  .field span{display:block;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
-  .field input,.field select{
-    width:100%;border:var(--line);background:#fff;color:var(--ink);
-    font:inherit;font-size:15px;padding:10px 12px;border-radius:0;
-  }
-  .field input:focus,.field select:focus{outline:3px solid var(--lime);outline-offset:0}
-  .field-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
-  .form-error{margin:6px 0 0;color:#B00020;font-weight:700;font-size:14px}
-  .dialog-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:20px}
-  .btn-ghost{
-    border:var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:700;
-    padding:11px 16px;cursor:pointer;
-  }
-  .btn-ghost:hover{background:#f3f1ea}
-
-  @media (max-width:1080px){
-    .topbar,.wrap,footer{padding-left:24px;padding-right:24px}
-    h1{font-size:64px}
-    .content{grid-template-columns:1fr}
-    .metrics{grid-template-columns:1fr;border-bottom:0}
-    .metric{border-right:0;border-bottom:var(--line)}
-  }
-</style>
+<link rel="stylesheet" href="/app.css">
 </head>
 <body>
 
 <header class="topbar">
-  <div class="logo">ДОЛГ<i>.</i></div>
+  <a class="logo" href="/">ДОЛГ<i>.</i></a>
   <nav class="nav" aria-label="Разделы">
-    <a href="#" aria-current="page">Сегодня</a>
+    <a href="/" aria-current="page">Сегодня</a>
     <a href="#works">Работы</a>
     <span title="Появится позже">Расписание</span>
   </nav>
-  <div class="user">
+  <a class="user" href="/work.html" id="profileLink">
     <span class="avatar" id="avatar">?</span>
     <span>
       <b id="userName">Профиль</b>
       <small id="userGroup">не заполнен</small>
     </span>
-  </div>
+  </a>
 </header>
 
 <main class="wrap">
@@ -309,7 +146,6 @@
 
 <script>
   const DIFFICULTY = {EASY: 'лёгкая', MEDIUM: 'средняя', HARD: 'сложная'};
-  const STATUS = {NEW: 'новая', IN_PROGRESS: 'в работе', ALMOST_DONE: 'почти', DONE: 'сдано'};
 
   const $ = (id) => document.getElementById(id);
 
@@ -342,8 +178,9 @@
     $('progressHead').textContent = done + ' из ' + total + ' ' + plural(total, 'работы', 'работ', 'работ');
 
     $('remainingValue').textContent = remaining;
+    const blocks = works.reduce((s, w) => s + (w.stepsTotal ? w.stepsTotal : Math.ceil((w.estimatedMinutes || 0) / 25)), 0);
     $('countChip').textContent = total + ' ' + plural(total, 'работа', 'работы', 'работ')
-      + ' · ' + Math.ceil(works.reduce((s, w) => s + (w.estimatedMinutes || 0), 0) / 25) + ' блоков';
+      + ' · ' + blocks + ' ' + plural(blocks, 'блок', 'блока', 'блоков');
 
     const open = works.filter(w => w.status !== 'DONE' && w.deadline)
       .sort((a, b) => a.deadline.localeCompare(b.deadline));
@@ -353,11 +190,11 @@
       ? 'ближайшая — ' + nearest.subject.toLowerCase() + ', ' + nearest.title.toLowerCase()
       : 'пока ничего не задано';
 
-    const minutes = works.filter(w => w.status !== 'DONE')
-      .reduce((s, w) => s + (w.estimatedMinutes || 0), 0);
-    const sessions = Math.ceil(minutes / 25);
+    const openMinutes = works.filter(w => w.status !== 'DONE')
+      .reduce((s, w) => s + (w.estimatedMinutes || w.stepsTotal * 25 || 0), 0);
+    const sessions = Math.ceil(openMinutes / 25);
     $('sessionsValue').textContent = sessions;
-    $('minutesHead').textContent = minutes ? minutes + ' мин' : '';
+    $('minutesHead').textContent = openMinutes ? openMinutes + ' мин' : '';
     const evenings = Math.ceil(sessions / 3);
     $('eveningsCaption').textContent = sessions
       ? '≈ ' + evenings + ' ' + plural(evenings, 'вечер', 'вечера', 'вечеров') + ', если растягивать'
@@ -370,7 +207,7 @@
       return '<span class="chip chip--blue">в работе</span>';
     }
     const difficulty = work.difficulty || 'MEDIUM';
-    const cls = difficulty === 'EASY' ? 'chip--lime' : (difficulty === 'HARD' ? '' : '');
+    const cls = difficulty === 'EASY' ? 'chip--lime' : '';
     return '<span class="chip ' + cls + '">' + DIFFICULTY[difficulty] + '</span>';
   }
 
@@ -393,13 +230,17 @@
       } else {
         parts.push('без дедлайна');
       }
-      if (w.estimatedMinutes) parts.push('<b>' + blocksLabel(w.estimatedMinutes) + '</b>');
-      return '<article class="work-row' + (w.status === 'DONE' ? ' is-done' : '') + '">'
+      if (w.stepsTotal) {
+        parts.push('шаги <b>' + w.stepsDone + ' из ' + w.stepsTotal + '</b>');
+      } else if (w.estimatedMinutes) {
+        parts.push('<b>' + blocksLabel(w.estimatedMinutes) + '</b>');
+      }
+      return '<a class="work-row' + (w.status === 'DONE' ? ' is-done' : '') + '" href="/work.html?id=' + w.id + '">'
         + '<span class="num">' + String(index + 1).padStart(2, '0') + '</span>'
         + '<div><h3>' + escapeHtml(w.title) + '</h3>'
         + '<p class="meta">' + parts.join(' · ') + '</p></div>'
         + '<div class="chips">' + chipFor(w) + '</div>'
-        + '</article>';
+        + '</a>';
     }).join('');
   }
 
@@ -509,9 +350,10 @@
         showFormError(problem && problem.message ? problem.message : 'Не удалось создать работу.');
         return;
       }
+      const created = await response.json();
       form.reset();
       dialog.close();
-      await load();
+      location.href = '/work.html?id=' + created.id + '&new=1';
     } catch (error) {
       showFormError('Сервер не отвечает. Проверь, что приложение запущено.');
     } finally {

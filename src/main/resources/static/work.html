@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Долг — работа</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="logo" href="/">ДОЛГ<i>.</i></a>
+  <nav class="nav" aria-label="Разделы">
+    <a href="/">Сегодня</a>
+    <a href="/" aria-current="page">Работы</a>
+    <span title="Появится позже">Расписание</span>
+  </nav>
+  <a class="user" href="/">
+    <span class="avatar" id="avatar">?</span>
+    <span>
+      <b id="userName">Профиль</b>
+      <small id="userGroup">не заполнен</small>
+    </span>
+  </a>
+</header>
+
+<main class="wrap">
+  <div class="crumbs"><a href="/">← К работам</a><span id="crumbSubject"></span></div>
+
+  <section class="work-hero">
+    <div>
+      <div class="eyebrow" id="workKind">Работа</div>
+      <h1 class="work-title" id="workTitle">Загрузка…</h1>
+      <div class="work-meta" id="workMeta"></div>
+    </div>
+    <div class="work-actions">
+      <span id="statusChip"></span>
+      <button class="btn" id="decomposeBtn">Разложить на шаги</button>
+      <button class="btn" id="editStepsBtn">Изменить шаги</button>
+    </div>
+  </section>
+
+  <div class="progress-line">
+    <span class="progress-label" id="progressLabel">0 из 0 шагов</span>
+    <div class="bar"><i id="progressBar" style="width:0"></i></div>
+    <span class="progress-label" id="minutesLabel"></span>
+  </div>
+
+  <div class="work-grid">
+    <section class="steps" aria-label="Шаги работы">
+      <div class="steps-head">
+        <h2>Шаги</h2>
+        <span class="count" id="stepsCount">0</span>
+      </div>
+      <div id="stepsList"></div>
+      <div class="steps-empty" id="stepsEmpty" hidden>
+        <b>Шагов пока нет</b>
+        <p>Разложи работу на шаги — приложение знает типовые шаги для лабораторных,
+          рефератов и курсовых. Дальше останется только закрывать их по одному.</p>
+        <button class="btn btn--lime" id="decomposeEmptyBtn">Разложить на шаги</button>
+      </div>
+      <div class="error" id="stepsError" hidden></div>
+    </section>
+
+    <aside class="side">
+      <div class="panel" id="timerPanel" hidden>
+        <h3 id="timerTitle">Таймер</h3>
+        <div class="timer-mode" id="timerMode">блок 25 минут</div>
+        <div class="timer-value" id="timerValue">25:00</div>
+        <p class="timer-step" id="timerStep">Выбери шаг слева — таймер пойдёт по нему.</p>
+        <div class="timer-actions">
+          <button class="btn btn--lime" id="timerStart">Старт</button>
+          <button class="btn" id="timerPause" disabled>Пауза</button>
+          <button class="btn btn--ink" id="timerFinish" disabled>Готово</button>
+        </div>
+        <p class="hint">Таймер идёт в этой вкладке. Закроешь — блок не засчитается.</p>
+      </div>
+
+      <div class="rule-card">
+        <div class="tape" aria-hidden="true"></div>
+        <h3>Как это работает</h3>
+        <p>Один шаг — <mark>25 минут</mark>. Закрыл шаг — работа сама двигается
+          по статусам. Всё, что закрыто, видно на дашборде.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <span>Долг · локально · без регистрации</span>
+  <span>вариант C — «Плакат»</span>
+</footer>
+
+<dialog id="stepsDialog" aria-labelledby="stepsDialogTitle">
+  <form id="stepsForm" novalidate>
+    <h2 id="stepsDialogTitle">Шаги работы</h2>
+    <p class="hint" style="margin-top:-8px">Каждый шаг — от 5 до 25 минут. Если шаг больше,
+      его стоит разбить: за один присест должно получаться.</p>
+    <div class="editor-list" id="editorList"></div>
+    <button type="button" class="btn-ghost editor-add" id="editorAdd">+ Добавить шаг</button>
+    <p class="form-error" id="stepsErrorText" hidden></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn-ghost" id="stepsCancel">Отмена</button>
+      <button type="submit" class="btn-add">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/work.js"></script>
+</body>
+</html>
