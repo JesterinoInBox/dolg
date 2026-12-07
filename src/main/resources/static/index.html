@@ -382,7 +382,7 @@
       return ' — ещё ' + Math.max(0, 10 - motivation.completedTotal) + ' ' + plural(10 - motivation.completedTotal, 'блок', 'блока', 'блоков');
     }
     if (reward.code === 'first_block') {
-      return ' — закрой первый блок';
+      return '';
     }
     if (reward.code && reward.code.startsWith('streak_')) {
       const need = Number(reward.code.split('_')[1]);
