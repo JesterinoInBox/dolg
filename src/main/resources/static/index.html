@@ -1,123 +1,373 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Долг — трекер задолженностей</title>
-    <style>
-        :root {
-            --bg: #0f0f12;
-            --panel: #17171d;
-            --line: #2a2a33;
-            --text: #e8e8ee;
-            --muted: #8b8b99;
-            --accent: #ff4d8d;
-        }
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            padding: 32px 20px;
-            background: var(--bg);
-            color: var(--text);
-            font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
-        }
-        .wrap { max-width: 820px; margin: 0 auto; }
-        h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.02em; }
-        .sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; }
-        .card {
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            padding: 18px 20px;
-            margin-bottom: 14px;
-        }
-        .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-        .subject { color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
-        .title { font-size: 17px; font-weight: 600; }
-        .meta { color: var(--muted); font-size: 13px; }
-        .status { font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
-        button {
-            margin-top: 12px;
-            background: var(--accent);
-            color: #fff;
-            border: 0;
-            border-radius: 8px;
-            padding: 9px 16px;
-            font-size: 14px;
-            cursor: pointer;
-        }
-        button:hover { filter: brightness(1.1); }
-        .empty { color: var(--muted); text-align: center; padding: 40px 0; }
-        .error { color: #ff7a7a; font-size: 14px; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Долг — дневник задолженностей</title>
+<style>
+  :root{
+    --ink:#0A0A0A;
+    --lime:#D8FF3E;
+    --blue:#2B4BFF;
+    --paper:#FAFAF7;
+    --muted:#6E6E68;
+    --line:2px solid var(--ink);
+    --shadow:6px 6px 0 var(--ink);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      linear-gradient(rgba(10,10,10,.045) 1px, transparent 1px) 0 0/32px 32px,
+      linear-gradient(90deg, rgba(10,10,10,.045) 1px, transparent 1px) 0 0/32px 32px,
+      var(--paper);
+    color:var(--ink);
+    font-family:"Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+
+  /* ---------- верхняя панель ---------- */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;gap:24px;
+    padding:0 48px;height:84px;background:var(--ink);color:#fff;
+  }
+  .logo{font-weight:900;font-size:30px;letter-spacing:-.03em;line-height:1}
+  .logo i{color:var(--lime);font-style:normal}
+  .nav{display:flex;gap:26px;font-weight:700;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+  .nav a{text-decoration:none;padding:6px 0;border-bottom:4px solid transparent}
+  .nav a[aria-current="page"]{border-bottom-color:var(--lime)}
+  .nav span{color:#8d8d8d;cursor:default}
+  .user{display:flex;align-items:center;gap:12px}
+  .avatar{display:grid;place-items:center;width:36px;height:36px;background:var(--lime);color:var(--ink);font-weight:900}
+  .user b{display:block;font-size:15px;line-height:1.1}
+  .user small{display:block;color:#a9a9a9;font-size:12px;margin-top:2px}
+
+  /* ---------- сетка ---------- */
+  .wrap{max-width:1280px;margin:0 auto;padding:44px 48px 64px}
+  .eyebrow{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+  .hero{margin-top:18px}
+  .hero-row{display:flex;align-items:flex-start;justify-content:space-between;gap:32px;margin-top:10px}
+  h1{
+    margin:0;font-size:92px;line-height:.9;letter-spacing:-.045em;font-weight:900;
+    text-transform:uppercase;max-width:900px;
+  }
+  h1 mark{background:var(--lime);color:inherit;padding:0 .06em}
+  h1 .outline{
+    color:transparent;-webkit-text-stroke:2.5px var(--ink);
+    text-shadow:none;
+  }
+  .count-chip{
+    flex:none;border:var(--line);background:#fff;padding:10px 14px;
+    font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
+  }
+  .lead{max-width:620px;margin:20px 0 0;font-size:17px;line-height:1.55;color:#2b2b28}
+
+  /* ---------- метрики ---------- */
+  .metrics{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:0;margin-top:40px;border:var(--line)}
+  .metric{padding:22px 24px 26px;border-right:var(--line);position:relative;background:#fff}
+  .metric:last-child{border-right:0}
+  .metric--ink{background:var(--ink);color:#fff}
+  .metric--lime{background:var(--lime)}
+  .metric--white{background:#fff}
+  .metric-head{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+  .metric-head span:last-child{opacity:.72;text-align:right}
+  .metric-value{display:flex;align-items:baseline;gap:6px;margin-top:10px;font-weight:900;letter-spacing:-.05em;font-size:112px;line-height:.85}
+  .metric-value small{font-size:34px;letter-spacing:-.02em}
+  .metric-caption{margin-top:12px;font-size:13px;line-height:1.4}
+  .metric--ink .metric-caption{color:#cfcfcf}
+  .bar{height:12px;border:2px solid currentColor;margin-top:16px;position:relative;overflow:hidden}
+  .metric--ink .bar{border-color:#fff;background:#1e1e1e}
+  .bar i{position:absolute;inset:0 auto 0 0;background:var(--lime);transition:width .4s ease}
+
+  /* ---------- работы ---------- */
+  .content{display:grid;grid-template-columns:1fr 330px;gap:44px;margin-top:44px;align-items:start}
+  .works-head{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:var(--line);padding-bottom:10px}
+  h2{margin:0;font-size:28px;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
+  .btn-add{
+    border:var(--line);background:var(--lime);color:var(--ink);box-shadow:3px 3px 0 var(--ink);
+    font:inherit;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;
+    padding:9px 14px;cursor:pointer;
+  }
+  .btn-add:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--ink)}
+  .btn-add:active{transform:translate(3px,3px);box-shadow:none}
+  .btn-add[aria-disabled="true"]{background:#E6E4DC;color:#8a8a84;cursor:not-allowed;box-shadow:none;transform:none}
+
+  .work-row{
+    display:grid;grid-template-columns:44px 1fr auto;gap:20px;align-items:center;
+    padding:18px 0;border-bottom:1px solid rgba(10,10,10,.22);
+  }
+  .work-row .num{font-weight:800;font-size:13px;color:var(--muted);letter-spacing:.05em}
+  .work-row h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em}
+  .work-row .meta{margin:5px 0 0;font-size:13px;color:var(--muted)}
+  .work-row .meta b{color:var(--ink)}
+  .work-row.is-done h3{text-decoration:line-through;text-decoration-thickness:2px;color:#7d7d78}
+  .work-row.is-done .meta{color:#9a9a95}
+  .chips{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+  .chip{
+    border:var(--line);padding:5px 9px;font-size:11.5px;font-weight:800;
+    letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;background:#fff;
+  }
+  .chip--blue{background:var(--blue);border-color:var(--blue);color:#fff}
+  .chip--lime{background:var(--lime)}
+  .chip--muted{color:#6d6d68;border-color:#9c9c96}
+
+  .empty{
+    border:var(--line);border-style:dashed;background:#fff;
+    padding:44px 32px;text-align:center;margin-top:24px;
+  }
+  .empty b{display:block;font-size:22px;letter-spacing:-.01em}
+  .empty p{margin:10px auto 0;max-width:420px;color:#4a4a45;line-height:1.5}
+  .error{border:var(--line);background:#fff;padding:16px 18px;margin-top:20px;color:#B00020;font-weight:600}
+
+  /* ---------- правая колонка ---------- */
+  .side{display:grid;gap:20px}
+  .rule-card{border:var(--line);background:#fff;box-shadow:var(--shadow);padding:18px 20px 22px}
+  .rule-card h3{margin:0;font-size:13px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+  .rule-card p{margin:10px 0 0;font-size:15px;line-height:1.5}
+  .rule-card mark{background:var(--lime);padding:0 .2em;font-weight:800}
+  .tape{
+    height:18px;background:rgba(255,255,255,.85);border:1px solid rgba(10,10,10,.15);
+    width:96px;margin:-28px auto 12px;transform:rotate(-2deg);
+  }
+
+  footer{
+    display:flex;justify-content:space-between;gap:16px;
+    max-width:1280px;margin:0 auto;padding:0 48px 28px;
+    font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6a6a64;
+  }
+
+  @media (max-width:1080px){
+    .topbar,.wrap,footer{padding-left:24px;padding-right:24px}
+    h1{font-size:64px}
+    .content{grid-template-columns:1fr}
+    .metrics{grid-template-columns:1fr;border-bottom:0}
+    .metric{border-right:0;border-bottom:var(--line)}
+  }
+</style>
 </head>
 <body>
-<div class="wrap">
-    <h1>Долг</h1>
-    <div class="sub">.</div>
 
-    <div id="list"><div class="empty">Загружаю…</div></div>
-</div>
+<header class="topbar">
+  <div class="logo">ДОЛГ<i>.</i></div>
+  <nav class="nav" aria-label="Разделы">
+    <a href="#" aria-current="page">Сегодня</a>
+    <a href="#works">Работы</a>
+    <span title="Появится позже">Расписание</span>
+  </nav>
+  <div class="user">
+    <span class="avatar" id="avatar">?</span>
+    <span>
+      <b id="userName">Профиль</b>
+      <small id="userGroup">не заполнен</small>
+    </span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow" id="today">Сегодня</div>
+    <div class="hero-row">
+      <h1>Хватит <mark>трёх</mark><br><span class="outline">шагов</span> сегодня</h1>
+      <div class="count-chip" id="countChip">0 работ · 0 блоков</div>
+    </div>
+    <p class="lead">Не «сделать лабу», а открыть методичку и выписать требования.
+      Один шаг — это 25 минут, и после него можно честно закрыть ноутбук.</p>
+  </section>
+
+  <section class="metrics" aria-label="Итоги">
+    <div class="metric metric--ink">
+      <div class="metric-head"><span>Прогресс</span><span id="progressHead">0 из 0 работ</span></div>
+      <div class="metric-value"><span id="progressValue">0</span><small>%</small></div>
+      <div class="bar"><i id="progressBar" style="width:0"></i></div>
+      <div class="metric-caption">закрыто с начала семестра</div>
+    </div>
+    <div class="metric metric--lime">
+      <div class="metric-head"><span>Осталось работ</span><span id="deadlineHead">без дедлайна</span></div>
+      <div class="metric-value"><span id="remainingValue">0</span></div>
+      <div class="metric-caption" id="nearestCaption">пока ничего не задано</div>
+    </div>
+    <div class="metric metric--white">
+      <div class="metric-head"><span>Сессий по 25 минут</span><span id="minutesHead">&nbsp;</span></div>
+      <div class="metric-value"><span id="sessionsValue">0</span></div>
+      <div class="metric-caption" id="eveningsCaption">нечего делить на блоки</div>
+    </div>
+  </section>
+
+  <section class="content" id="works">
+    <div>
+      <div class="works-head">
+        <h2>Работы</h2>
+        <button class="btn-add" id="addBtn" aria-disabled="true" title="Форма добавления — следующий блок">+ Добавить</button>
+      </div>
+
+      <div id="worksList"></div>
+
+      <div class="empty" id="empty" hidden>
+        <b>Пока пусто</b>
+        <p>Добавь первую работу — 25 минут, и она появится здесь.</p>
+      </div>
+
+      <div class="error" id="error" hidden>
+        Сервер не отвечает. Проверь, что приложение запущено, и обнови страницу.
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="rule-card">
+        <div class="tape" aria-hidden="true"></div>
+        <h3>Правило проекта</h3>
+        <p>Один блок — <mark>25 минут</mark>. Не «сделать лабу», а один шаг из списка.
+          Шаги приложение пишет заранее, чтобы не думать, с чего начать.</p>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<footer>
+  <span>Долг · локально · без регистрации</span>
+  <span>вариант C — «Плакат»</span>
+</footer>
 
 <script>
-    const list = document.getElementById('list');
+  const DIFFICULTY = {EASY: 'лёгкая', MEDIUM: 'средняя', HARD: 'сложная'};
+  const STATUS = {NEW: 'новая', IN_PROGRESS: 'в работе', ALMOST_DONE: 'почти', DONE: 'сдано'};
 
-    function render(works) {
-        if (!works.length) {
-            list.innerHTML = '<div class="empty">Пока пусто. Добавь первую работу через API.</div>';
-            return;
-        }
-        list.innerHTML = works.map(w => `
-            <div class="card">
-                <div class="row">
-                    <div>
-                        <div class="subject">${escapeHtml(w.subject)}</div>
-                        <div class="title">${escapeHtml(w.title)}</div>
-                    </div>
-                    <span class="status">${escapeHtml(w.status)}</span>
-                </div>
-                <div class="meta">${w.deadline ? 'дедлайн: ' + w.deadline : 'дедлайн не указан'} · сложность: ${escapeHtml(w.difficulty)}</div>
-                <button data-id="${w.id}">Разбить на шаги</button>
-            </div>
-        `).join('');
+  const $ = (id) => document.getElementById(id);
 
-        list.querySelectorAll('button[data-id]').forEach(btn => {
-            btn.addEventListener('click', () => decompose(btn.dataset.id, btn));
-        });
+  function formatDate(iso) {
+    if (!iso) return '';
+    const date = new Date(iso + 'T00:00:00');
+    return date.toLocaleDateString('ru-RU', {day: 'numeric', month: 'short'}).replace('.', '');
+  }
+
+  function plural(n, one, few, many) {
+    const mod10 = n % 10, mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return one;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
+    return many;
+  }
+
+  function blocksLabel(minutes) {
+    const n = Math.max(1, Math.ceil(minutes / 25));
+    return '≈ ' + n + ' ' + plural(n, 'блок', 'блока', 'блоков');
+  }
+
+  function renderMetrics(works) {
+    const total = works.length;
+    const done = works.filter(w => w.status === 'DONE').length;
+    const remaining = total - done;
+    const percent = total ? Math.round(done / total * 100) : 0;
+
+    $('progressValue').textContent = percent;
+    $('progressBar').style.width = percent + '%';
+    $('progressHead').textContent = done + ' из ' + total + ' ' + plural(total, 'работы', 'работ', 'работ');
+
+    $('remainingValue').textContent = remaining;
+    $('countChip').textContent = total + ' ' + plural(total, 'работа', 'работы', 'работ')
+      + ' · ' + Math.ceil(works.reduce((s, w) => s + (w.estimatedMinutes || 0), 0) / 25) + ' блоков';
+
+    const open = works.filter(w => w.status !== 'DONE' && w.deadline)
+      .sort((a, b) => a.deadline.localeCompare(b.deadline));
+    const nearest = open[0];
+    $('deadlineHead').textContent = nearest ? 'дедлайн ' + nearest.deadline.slice(5).replace('-', '.') : 'без дедлайна';
+    $('nearestCaption').textContent = nearest
+      ? 'ближайшая — ' + nearest.subject.toLowerCase() + ', ' + nearest.title.toLowerCase()
+      : 'пока ничего не задано';
+
+    const minutes = works.filter(w => w.status !== 'DONE')
+      .reduce((s, w) => s + (w.estimatedMinutes || 0), 0);
+    const sessions = Math.ceil(minutes / 25);
+    $('sessionsValue').textContent = sessions;
+    $('minutesHead').textContent = minutes ? minutes + ' мин' : '';
+    const evenings = Math.ceil(sessions / 3);
+    $('eveningsCaption').textContent = sessions
+      ? '≈ ' + evenings + ' ' + plural(evenings, 'вечер', 'вечера', 'вечеров') + ', если растягивать'
+      : 'нечего делить на блоки';
+  }
+
+  function chipFor(work) {
+    if (work.status === 'DONE') return '<span class="chip chip--muted">сдано</span>';
+    if (work.status === 'IN_PROGRESS' || work.status === 'ALMOST_DONE') {
+      return '<span class="chip chip--blue">в работе</span>';
     }
+    const difficulty = work.difficulty || 'MEDIUM';
+    const cls = difficulty === 'EASY' ? 'chip--lime' : (difficulty === 'HARD' ? '' : '');
+    return '<span class="chip ' + cls + '">' + DIFFICULTY[difficulty] + '</span>';
+  }
 
-    async function load() {
-        try {
-            const res = await fetch('/api/works');
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            render(await res.json());
-        } catch (e) {
-            list.innerHTML = '<div class="error">Не удалось загрузить список: ' + e.message + '</div>';
-        }
+  function renderWorks(works) {
+    const list = $('worksList');
+    const empty = $('empty');
+    if (!works.length) {
+      list.innerHTML = '';
+      empty.hidden = false;
+      return;
     }
+    empty.hidden = true;
+    const today = new Date().toISOString().slice(0, 10);
+    list.innerHTML = works.map((w, index) => {
+      const parts = [w.subject];
+      if (w.deadline) {
+        const overdue = w.deadline < today && w.status !== 'DONE';
+        parts.push(overdue ? '<b style="color:#B00020">просрочено: ' + formatDate(w.deadline) + '</b>'
+                           : 'дедлайн ' + formatDate(w.deadline));
+      } else {
+        parts.push('без дедлайна');
+      }
+      if (w.estimatedMinutes) parts.push('<b>' + blocksLabel(w.estimatedMinutes) + '</b>');
+      return '<article class="work-row' + (w.status === 'DONE' ? ' is-done' : '') + '">'
+        + '<span class="num">' + String(index + 1).padStart(2, '0') + '</span>'
+        + '<div><h3>' + escapeHtml(w.title) + '</h3>'
+        + '<p class="meta">' + parts.join(' · ') + '</p></div>'
+        + '<div class="chips">' + chipFor(w) + '</div>'
+        + '</article>';
+    }).join('');
+  }
 
-    async function decompose(id, btn) {
-        btn.disabled = true;
-        btn.textContent = 'Разбиваю…';
-        try {
-            const res = await fetch('/api/works/' + id + '/decompose', { method: 'POST' });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            const steps = await res.json();
-            const host = btn.closest('.card');
-            host.insertAdjacentHTML('beforeend', '<ol class="meta">' +
-                steps.map(s => `<li>${escapeHtml(s.text)} — ${s.minutes} мин</li>`).join('') + '</ol>');
-            btn.remove();
-        } catch (e) {
-            btn.textContent = 'Ошибка: ' + e.message;
-            btn.disabled = false;
-        }
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[ch]);
+  }
+
+  function renderProfile(profile) {
+    if (!profile) return;
+    $('userName').textContent = profile.name;
+    $('avatar').textContent = profile.name.trim().charAt(0).toUpperCase();
+    const details = [profile.groupName, profile.university].filter(Boolean).join(' · ');
+    $('userGroup').textContent = details || 'профиль';
+  }
+
+  function renderToday() {
+    const text = new Date().toLocaleDateString('ru-RU', {
+      weekday: 'long', day: 'numeric', month: 'long'
+    });
+    $('today').textContent = text;
+  }
+
+  async function load() {
+    $('error').hidden = true;
+    try {
+      const [worksResponse, profileResponse] = await Promise.all([
+        fetch('/api/works'),
+        fetch('/api/profile')
+      ]);
+      if (!worksResponse.ok) throw new Error('works ' + worksResponse.status);
+      const works = await worksResponse.json();
+      renderToday();
+      renderMetrics(works);
+      renderWorks(works);
+      if (profileResponse.ok) renderProfile(await profileResponse.json());
+    } catch (e) {
+      $('error').hidden = false;
+      $('empty').hidden = true;
+      $('worksList').innerHTML = '';
     }
+  }
 
-    function escapeHtml(s) {
-        return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-
-    load();
+  load();
 </script>
 </body>
 </html>
