@@ -12,4 +12,6 @@ public interface WorkRepository extends JpaRepository<Work, Long> {
     List<Work> findByStatusOrderByDeadlineAsc(WorkStatus status);
 
     List<Work> findBySubjectIgnoreCaseOrderByDeadlineAsc(String subject);
+
+    List<Work> findByStatusAndSubjectIgnoreCaseOrderByDeadlineAsc(WorkStatus status, String subject);
 }
