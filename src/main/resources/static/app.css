@@ -282,3 +282,4 @@ dialog h2{margin:0 0 18px;font-size:26px;letter-spacing:-.03em;text-transform:up
 .today-pick:last-child{border-bottom:0}
 .today-pick:hover{background:#FBFAF4}
 .today-pick .today-meta{display:block;margin-top:4px}
+#stepPicker{max-height:56vh;overflow:auto;margin-top:12px;border-top:1px dashed #c9c7bd}

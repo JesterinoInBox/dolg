@@ -301,8 +301,10 @@
 
     const open = items.filter(item => !item.done);
     const minutes = open.reduce((sum, item) => sum + item.minutes, 0);
+    const closed = items.length - open.length;
     $('todayPlanMeta').textContent = items.length
       ? items.length + ' ' + plural(items.length, 'шаг', 'шага', 'шагов') + ' · ' + minutes + ' мин'
+        + (closed ? ' · закрыто ' + closed : '')
       : 'пока пусто';
 
     if (!items.length) {
