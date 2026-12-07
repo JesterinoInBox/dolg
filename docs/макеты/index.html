@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Макеты интерфейса «Долг»</title>
+<style>
+  :root{--bg:#F7F6F2;--ink:#16161A;--muted:#6E6E78;--line:#DDDAD2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:48px 28px 64px}
+  .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  h1{font:400 44px/1.05 Georgia,"Times New Roman",serif;letter-spacing:-0.02em;margin:14px 0 10px}
+  .lead{max-width:620px;color:var(--muted);margin:0 0 36px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .card img{display:block;width:100%;height:330px;object-fit:cover;object-position:top center;border-bottom:1px solid var(--line)}
+  .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .body h2{font:600 17px/1.2 "Segoe UI",sans-serif;margin:0}
+  .body .tag{font:600 10px/1 "Segoe UI",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .body p{margin:0;font-size:13.5px;color:#4A4A52;line-height:1.5;flex:1}
+  .body a{font:600 12px/1 "Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);align-self:flex-start;padding-bottom:3px}
+  .note{margin-top:34px;padding:18px 20px;border-left:3px solid var(--ink);background:#fff;font-size:13.5px;color:#3A3A42}
+  .note b{font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="k">проект «Долг» · три направления оформления</div>
+  <h1>Один и тот же экран — три характера</h1>
+  <p class="lead">Одинаковое содержимое (три метрики, блок «сегодня», список работ)
+    в трёх визуальных системах. Все макеты — чистый HTML/CSS без картинок
+    и библиотек, поэтому выбранный вариант переносится в
+    <code>index.html</code> как есть.</p>
+
+  <div class="cards">
+    <div class="card">
+      <a href="A-тетрадь.html"><img src="A.png" alt="Вариант A — Тетрадь"></a>
+      <div class="body">
+        <div class="tag">вариант A</div>
+        <h2>«Тетрадь»</h2>
+        <p>Бумага, серифная типографика, штампы вместо бейджей. Читается как
+          личный дневник, а не как корпоративный дашборд — снижает тревожность
+          перед объёмом.</p>
+        <a href="A-тетрадь.html">открыть макет</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <a href="B-ночь.html"><img src="B.png" alt="Вариант B — Ночь"></a>
+      <div class="body">
+        <div class="tag">вариант B</div>
+        <h2>«Ночь»</h2>
+        <p>Тёмная тема, кольцо прогресса, карточки работ. Ближе всего к текущему
+          коду и к привычному виду приложения — минимальная цена переноса.</p>
+        <a href="B-ночь.html">открыть макет</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <a href="C-плакат.html"><img src="C.png" alt="Вариант C — Плакат"></a>
+      <div class="body">
+        <div class="tag">вариант C</div>
+        <h2>«Плакат»</h2>
+        <p>Крупная типографика, жирные рамки, жёсткие тени. Максимальная
+          читаемость с проектора — этот вариант лучше всего смотрится на
+          слайде защиты.</p>
+        <a href="C-плакат.html">открыть макет</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">
+    <b>Выбран C «Плакат»</b> — решение D6 в <code>docs/02-Архитектура.md</code>.
+    A и B остаются как зафиксированные альтернативы: на защите спрашивают
+    именно «что отвергли и почему». Превью и разбор — в
+    <code>docs/08-Макеты.md</code>.
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+server:
+  port: 8080
+  address: 127.0.0.1        # только локально, из сети приложение не видно
+
+spring:
+  application:
+    name: dolg
+  datasource:
+    url: jdbc:h2:file:./data/dolg;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update      # MVP: схема обновляется сама; в продакшене — Flyway
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# Ключ LLM берётся из переменной окружения, в коде и в git его быть не должно
+dolg:
+  llm:
+    enabled: ${DOLG_LLM_ENABLED:false}
+    base-url: ${DOLG_LLM_URL:https://api.deepseek.com}
+    api-key: ${DOLG_LLM_KEY:}
+    model: ${DOLG_LLM_MODEL:deepseek-chat}
+    timeout-ms: 20000
+
+logging:
+  level:
+    ru.dolg: INFO
+    org.hibernate.SQL: WARN

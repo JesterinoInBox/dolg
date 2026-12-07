@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вариант A — «Тетрадь» · макет «Долг»</title>
+<style>
+  :root{
+    --paper:#F4EDDF;
+    --sheet:#FBF6EB;
+    --ink:#211D17;
+    --muted:#7A7062;
+    --rule:#D8CDB8;
+    --red:#9C2B2B;
+    --green:#2F5D46;
+    --amber:#A9741A;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font:15px/1.55 "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px 64px}
+
+  /* ── шапка ── */
+  header.top{
+    display:flex;align-items:center;gap:36px;
+    padding:26px 0 22px;border-bottom:1px solid var(--rule);
+  }
+  .brand{display:flex;align-items:center;gap:14px;margin-right:auto}
+  .mark{
+    width:46px;height:46px;border:1.5px solid var(--ink);border-radius:50%;
+    display:grid;place-items:center;
+    font:600 22px/1 Georgia,"Times New Roman",serif;
+  }
+  .logo{font:600 26px/1 Georgia,"Times New Roman",serif;letter-spacing:-0.01em}
+  .tag{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+  nav{display:flex;gap:26px;font-size:14px;color:var(--muted)}
+  nav span{cursor:pointer;padding-bottom:3px;border-bottom:1px solid transparent}
+  nav .on{color:var(--ink);border-color:var(--ink)}
+  .who{display:flex;align-items:center;gap:11px}
+  .avatar{
+    width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--paper);
+    display:grid;place-items:center;font:600 15px/1 Georgia,serif;
+  }
+  .who .name{font-size:14px;font-weight:600;line-height:1.2}
+  .who .grp{font-size:12px;color:var(--muted)}
+
+  /* ── вступление ── */
+  .intro{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;padding:44px 0 8px}
+  .kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  h1{
+    font:400 52px/1.06 Georgia,"Times New Roman",serif;letter-spacing:-0.025em;
+    margin:14px 0 0;max-width:640px;
+  }
+  h1 em{font-style:italic;color:var(--red)}
+  .lead{max-width:430px;color:var(--muted);font-size:14px;line-height:1.6;padding-bottom:6px}
+
+  /* ── три метрики ── */
+  .stats{
+    display:grid;grid-template-columns:1.2fr 1fr 1fr;
+    margin-top:34px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule);
+  }
+  .stat{padding:22px 26px 20px;border-left:1px solid var(--rule)}
+  .stat:first-child{border-left:0;padding-left:0}
+  .stat .num{font:400 62px/1 Georgia,"Times New Roman",serif;letter-spacing:-0.04em;display:flex;align-items:baseline;gap:6px}
+  .stat .num small{font-size:22px;color:var(--muted);letter-spacing:0}
+  .stat .cap{margin-top:8px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+  .stat .note{margin-top:3px;font:13px/1.4 "Segoe Print","Segoe Script",cursive;color:var(--red)}
+  .bar{height:6px;margin-top:14px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px);opacity:.22;position:relative}
+  .bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);opacity:1;background-image:none}
+
+  /* ── две колонки ── */
+  .grid{display:grid;grid-template-columns:376px 1fr;gap:44px;margin-top:46px;align-items:start}
+
+  .sheet{
+    background:
+      repeating-linear-gradient(180deg, transparent 0 31px, rgba(120,100,70,.13) 31px 32px),
+      linear-gradient(90deg, transparent 0 47px, rgba(156,43,43,.25) 47px 48px, transparent 48px),
+      var(--sheet);
+    border:1px solid var(--rule);
+    box-shadow:0 1px 0 rgba(0,0,0,.03), 0 18px 30px -26px rgba(60,40,20,.5);
+    padding:26px 24px 24px 62px;
+  }
+  h2{
+    font:400 13px/1 "Segoe UI",sans-serif;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--muted);margin:0 0 6px;display:flex;justify-content:space-between;align-items:baseline;
+  }
+  h2 b{font:400 11px/1 "Segoe UI",sans-serif;letter-spacing:.1em;color:var(--ink)}
+  .sheet h2{padding-left:2px}
+  .step{display:flex;gap:13px;padding:10px 0;align-items:flex-start}
+  .box{
+    width:17px;height:17px;border:1.3px solid var(--ink);margin-top:2px;flex:none;position:relative;
+  }
+  .box.on::after{
+    content:"";position:absolute;inset:2px;background:var(--ink);
+    clip-path:polygon(14% 52%,40% 76%,88% 8%,96% 22%,42% 96%,6% 64%);
+  }
+  .step .txt{font-size:14px;line-height:1.35}
+  .step .txt s{color:var(--muted);text-decoration-thickness:1px}
+  .step .meta{font-size:12px;color:var(--muted);margin-top:3px}
+  .step .meta b{font-weight:600;color:var(--red)}
+  .sheet .cta{
+    display:block;width:100%;margin-top:18px;padding:12px 14px;text-align:center;
+    background:var(--ink);color:var(--sheet);border:0;cursor:pointer;
+    font:600 12px/1 "Segoe UI",sans-serif;letter-spacing:.16em;text-transform:uppercase;
+  }
+  .legend{margin-top:12px;font:12px/1.5 "Segoe Print","Segoe Script",cursive;color:var(--muted);padding-left:2px}
+
+  /* ── работы ── */
+  .works-head{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1.5px solid var(--ink);padding-bottom:10px}
+  .works-head h2{color:var(--ink);font:600 16px/1 "Segoe UI",sans-serif;letter-spacing:0}
+  .works-head a{font-size:13px;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--rule)}
+  .work{
+    display:grid;grid-template-columns:34px 1fr 118px 96px;gap:16px;align-items:center;
+    padding:15px 0;border-bottom:1px solid var(--rule);
+  }
+  .idx{font:13px/1 Georgia,serif;color:var(--muted)}
+  .w-title{font:600 16px/1.25 "Segoe UI",sans-serif}
+  .w-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .w-sub span{color:var(--amber)}
+  .prog{font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+  .prog .track{height:3px;background:var(--rule);margin-top:7px;position:relative}
+  .prog .track i{position:absolute;inset:0 auto 0 0;background:var(--green)}
+  .stamp{
+    justify-self:end;font:600 10px/1 "Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase;
+    border:1.2px solid currentColor;padding:6px 9px;transform:rotate(-2deg);white-space:nowrap;
+  }
+  .hard{color:var(--red)}
+  .mid{color:var(--amber)}
+  .easy{color:var(--green)}
+  .done-row{opacity:.55}
+  .done-row .w-title{text-decoration:line-through;text-decoration-thickness:1px}
+
+  footer{margin-top:42px;display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);letter-spacing:.06em}
+
+  .badge{
+    position:fixed;left:18px;bottom:18px;z-index:9;
+    background:var(--ink);color:var(--paper);font:600 10px/1 "Segoe UI",sans-serif;
+    letter-spacing:.18em;text-transform:uppercase;padding:9px 12px;opacity:.85;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark">Д</div>
+      <div>
+        <div class="logo">Долг</div>
+        <div class="tag">дневник задолженностей</div>
+      </div>
+    </div>
+    <nav><span class="on">Сегодня</span><span>Работы</span><span>Расписание</span></nav>
+    <div class="who">
+      <div class="avatar">А</div>
+      <div><div class="name">Анатолий</div><div class="grp">ИВТ-21 · 4-й курс</div></div>
+    </div>
+  </header>
+
+  <section class="intro">
+    <div>
+      <div class="kicker">воскресенье, 7 декабря · до сессии 5 недель</div>
+      <h1>Сегодня хватит <em>трёх</em> шагов.</h1>
+    </div>
+    <p class="lead">Четыре работы — это не четыре вечера. Это девять блоков по 25 минут.
+      Один блок в день закрывает сессию с запасом.</p>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <div class="num">43<small>%</small></div>
+      <div class="cap">работ закрыто</div>
+      <div class="bar"><i style="width:43%"></i></div>
+      <div class="note">три из семи</div>
+    </div>
+    <div class="stat">
+      <div class="num">4</div>
+      <div class="cap">работы осталось</div>
+      <div class="note">ближайший дедлайн — 12.12</div>
+    </div>
+    <div class="stat">
+      <div class="num">9</div>
+      <div class="cap">сессий по 25 минут</div>
+      <div class="note">это три вечера</div>
+    </div>
+  </section>
+
+  <div class="grid">
+
+    <aside class="sheet">
+      <h2>Сегодня <b>3 шага · 45 мин</b></h2>
+      <div class="step">
+        <div class="box on"></div>
+        <div class="txt"><s>Открыть методичку и выписать требования</s>
+          <div class="meta">Физика · ЛР №1 · <b>15 мин</b></div></div>
+      </div>
+      <div class="step">
+        <div class="box"></div>
+        <div class="txt">Найти пример оформления титульного листа
+          <div class="meta">Физика · ЛР №1 · <b>10 мин</b></div></div>
+      </div>
+      <div class="step">
+        <div class="box"></div>
+        <div class="txt">Переписать введение своими словами
+          <div class="meta">История · реферат · <b>20 мин</b></div></div>
+      </div>
+      <button class="cta">Начать 25 минут</button>
+      <div class="legend">Один шаг — один блок. Дальше можно закрыть ноутбук.</div>
+    </aside>
+
+    <section>
+      <div class="works-head">
+        <h2>Работы</h2>
+        <a href="#">+ добавить работу</a>
+      </div>
+
+      <div class="work">
+        <div class="idx">01</div>
+        <div>
+          <div class="w-title">Лабораторная №1 — свободное падение</div>
+          <div class="w-sub">Физика · дедлайн <span>12 декабря</span></div>
+        </div>
+        <div class="prog">3 из 8 шагов<div class="track"><i style="width:38%"></i></div></div>
+        <div class="stamp mid">в работе</div>
+      </div>
+
+      <div class="work">
+        <div class="idx">02</div>
+        <div>
+          <div class="w-title">Реферат «Реформы Петра I»</div>
+          <div class="w-sub">История · дедлайн <span>15 декабря</span></div>
+        </div>
+        <div class="prog">0 из 6 шагов<div class="track"><i style="width:0%"></i></div></div>
+        <div class="stamp easy">лёгкая</div>
+      </div>
+
+      <div class="work">
+        <div class="idx">03</div>
+        <div>
+          <div class="w-title">Расчётная задача №4 — ряды</div>
+          <div class="w-sub">Матанализ · дедлайн <span>18 декабря</span></div>
+        </div>
+        <div class="prog">5 из 9 шагов<div class="track"><i style="width:56%"></i></div></div>
+        <div class="stamp hard">сложная</div>
+      </div>
+
+      <div class="work">
+        <div class="idx">04</div>
+        <div>
+          <div class="w-title">Эссе «Свобода и ответственность»</div>
+          <div class="w-sub">Философия · дедлайн 20 декабря</div>
+        </div>
+        <div class="prog">2 из 5 шагов<div class="track"><i style="width:40%"></i></div></div>
+        <div class="stamp mid">в работе</div>
+      </div>
+
+      <div class="work">
+        <div class="idx">05</div>
+        <div>
+          <div class="w-title">Курсовая, глава 2</div>
+          <div class="w-sub">Информатика · дедлайн 25 декабря</div>
+        </div>
+        <div class="prog">1 из 12 шагов<div class="track"><i style="width:8%"></i></div></div>
+        <div class="stamp hard">сложная</div>
+      </div>
+
+      <div class="work done-row">
+        <div class="idx">06</div>
+        <div>
+          <div class="w-title">Отчёт по практике</div>
+          <div class="w-sub">закрыто 4 декабря</div>
+        </div>
+        <div class="prog">6 из 6 шагов<div class="track"><i style="width:100%;background:var(--muted)"></i></div></div>
+        <div class="stamp easy">сдано</div>
+      </div>
+
+      <div class="work done-row">
+        <div class="idx">07</div>
+        <div>
+          <div class="w-title">Лабораторная №2 — оптика</div>
+          <div class="w-sub">Физика · закрыто 1 декабря</div>
+        </div>
+        <div class="prog">7 из 7 шагов<div class="track"><i style="width:100%;background:var(--muted)"></i></div></div>
+        <div class="stamp easy">сдано</div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span>Долг · локальное приложение · данные только на этом компьютере</span>
+    <span>вариант A — «Тетрадь»</span>
+  </footer>
+</div>
+
+</body>
+</html>
