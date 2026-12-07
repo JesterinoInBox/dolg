@@ -3,8 +3,11 @@ package ru.dolg.work;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.dolg.common.NotFoundException;
+import ru.dolg.step.StepRepository;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Фильтры складываются в один запрос, без фильтрации в памяти. */
 @Service
@@ -12,9 +15,11 @@ import java.util.List;
 public class WorkService {
 
     private final WorkRepository repository;
+    private final StepRepository steps;
 
-    public WorkService(WorkRepository repository) {
+    public WorkService(WorkRepository repository, StepRepository steps) {
         this.repository = repository;
+        this.steps = steps;
     }
 
     public List<WorkDto> list(WorkStatus status, String subject) {
@@ -30,18 +35,18 @@ public class WorkService {
         } else {
             works = repository.findAllByOrderByDeadlineAscCreatedAtDesc();
         }
-        return works.stream().map(WorkDto::from).toList();
+        return withStepCounts(works);
     }
 
     public WorkDto find(Long id) {
-        return repository.findById(id)
-                .map(WorkDto::from)
+        Work work = repository.findById(id)
                 .orElseThrow(() -> new NotFoundException("работа " + id + " не найдена"));
+        return withStepCounts(List.of(work)).get(0);
     }
 
     /**
      * Новая работа всегда начинается со статуса NEW: «в работе» — это следствие
-     * первой сессии, а не то, что пользователь выбирает в форме.
+     * закрытого шага, а не то, что пользователь выбирает в форме.
      */
     @Transactional
     public WorkDto create(WorkRequest request) {
@@ -54,6 +59,28 @@ public class WorkService {
         work.setDeadline(request.deadline());
         work.setEstimatedMinutes(request.estimatedMinutes());
         return WorkDto.from(repository.save(work));
+    }
+
+    /** Счётчики шагов одним запросом: дашборд показывает «3 из 8», а не догадку. */
+    private List<WorkDto> withStepCounts(List<Work> works) {
+        if (works.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, StepRepository.StepCount> counts = new HashMap<>();
+        List<Long> ids = works.stream().map(Work::getId).toList();
+        for (StepRepository.StepCount count : steps.countByWorkIds(ids)) {
+            counts.put(count.getWorkId(), count);
+        }
+        return works.stream().map(work -> {
+            StepRepository.StepCount count = counts.get(work.getId());
+            int total = count == null ? 0 : nz(count.getTotal());
+            int done = count == null ? 0 : nz(count.getDone());
+            return WorkDto.from(work, total, done);
+        }).toList();
+    }
+
+    private static int nz(Long value) {
+        return value == null ? 0 : value.intValue();
     }
 
     private static String trimToNull(String value) {

@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import ru.dolg.step.DecomposeResult;
+import ru.dolg.step.DecompositionService;
 
 import java.net.URI;
 import java.util.List;
@@ -18,9 +20,11 @@ import java.util.List;
 public class WorkController {
 
     private final WorkService service;
+    private final DecompositionService decomposition;
 
-    public WorkController(WorkService service) {
+    public WorkController(WorkService service, DecompositionService decomposition) {
         this.service = service;
+        this.decomposition = decomposition;
     }
 
     @GetMapping
@@ -39,5 +43,15 @@ public class WorkController {
     public ResponseEntity<WorkDto> create(@Valid @RequestBody WorkRequest request) {
         WorkDto created = service.create(request);
         return ResponseEntity.created(URI.create("/api/works/" + created.id())).body(created);
+    }
+
+    /**
+     * Черновик шагов: ничего не сохраняет, клиент показывает его на правку.
+     * {@code replace=true} — когда шаги уже есть и пользователь просит заново.
+     */
+    @PostMapping("/{id}/decompose")
+    public DecomposeResult decompose(@PathVariable Long id,
+                                     @RequestParam(defaultValue = "false") boolean replace) {
+        return decomposition.decompose(id, replace);
     }
 }

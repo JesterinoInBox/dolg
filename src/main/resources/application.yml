@@ -5,6 +5,8 @@ server:
 spring:
   application:
     name: dolg
+  config:
+    import: classpath:steps-library.yml   # библиотека шагов правится без Java-кода
   datasource:
     url: jdbc:h2:file:./data/dolg;AUTO_SERVER=TRUE
     driver-class-name: org.h2.Driver

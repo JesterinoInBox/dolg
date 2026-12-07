@@ -18,9 +18,15 @@ public record WorkDto(
         LocalDate deadline,
         WorkStatus status,
         Integer estimatedMinutes,
+        int stepsTotal,
+        int stepsDone,
         LocalDateTime createdAt
 ) {
     public static WorkDto from(Work work) {
+        return from(work, 0, 0);
+    }
+
+    public static WorkDto from(Work work, int stepsTotal, int stepsDone) {
         return new WorkDto(
                 work.getId(),
                 work.getSubject(),
@@ -31,6 +37,8 @@ public record WorkDto(
                 work.getDeadline(),
                 work.getStatus(),
                 work.getEstimatedMinutes(),
+                stepsTotal,
+                stepsDone,
                 work.getCreatedAt()
         );
     }
